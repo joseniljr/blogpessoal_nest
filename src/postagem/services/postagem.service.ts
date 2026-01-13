@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DeleteResult, ILike, Repository } from 'typeorm';
 import { Postagem } from '../entities/postagem.entity';
 
 @Injectable()
@@ -12,5 +12,45 @@ export class PostagemService {
 
   async findAll(): Promise<Postagem[]> {
     return await this.postagemRepository.find();
+  }
+
+  // get por ID
+  async findById(id: number): Promise<Postagem> {
+    // procura no banco de dados pela postagem, e guarda o resultado na variavel
+    const postagem = await this.postagemRepository.findOne({
+      where: {
+        id,
+      },
+    });
+    // se não achou a postagemali em cima, da um erro de "Postagem não encontrada" pro usuário
+    if (!postagem) {
+      throw new HttpException('Postagem não encontrada!', HttpStatus.NOT_FOUND);
+    }
+    //se achou a postagem la em cima, devolve ela pro usuario
+    return postagem;
+  }
+
+  async findAllByTitulo(titulo: string): Promise<Postagem[]> {
+    return await this.postagemRepository.find({
+      where: {
+        titulo: ILike(`%${titulo}%`),
+      },
+    });
+  }
+
+  async create(postagem: Postagem): Promise<Postagem> {
+    return await this.postagemRepository.save(postagem);
+  }
+
+  async update(postagem: Postagem): Promise<Postagem> {
+    await this.findById(postagem.id);
+
+    return await this.postagemRepository.save(postagem);
+  }
+
+  async delete(id: number): Promise<DeleteResult> {
+    await this.findById(id);
+
+    return await this.postagemRepository.delete(id);
   }
 }
