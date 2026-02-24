@@ -55,8 +55,7 @@ export class PostagemService {
   }
 
   async create(postagem: Postagem): Promise<Postagem> {
-    await this.findById(postagem.id);
-
+    
     await this.temaService.findById(postagem.tema.id);
 
     return await this.postagemRepository.save(postagem); // Salva no banco
