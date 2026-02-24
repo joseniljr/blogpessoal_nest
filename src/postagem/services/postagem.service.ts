@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DeleteResult, ILike, Repository } from 'typeorm';
@@ -35,7 +36,7 @@ export class PostagemService {
     });
     // se não achou a postagemali em cima, da um erro de "Postagem não encontrada" pro usuário
     if (!postagem) {
-      throw new HttpException('Postagem não encontrada!', HttpStatus.NOT_FOUND);
+    throw new HttpException('Postagem não encontrada!', HttpStatus.NOT_FOUND);
     }
     //se achou a postagem la em cima, devolve ela pro usuario
     return postagem;
@@ -58,13 +59,16 @@ export class PostagemService {
 
     await this.temaService.findById(postagem.tema.id);
 
-    return await this.postagemRepository.save(postagem);
+    return await this.postagemRepository.save(postagem); // Salva no banco
   }
 
   async update(postagem: Postagem): Promise<Postagem> {
-    await this.findById(postagem.id);
+    // Atualiza uma postagem existente
+    await this.findById(postagem.id); // Garante que existe antes de atualizar
 
-    return await this.postagemRepository.save(postagem);
+    await this.temaService.findById(postagem.tema.id);
+
+    return await this.postagemRepository.save(postagem); // Salva as alterações
   }
 
   async delete(id: number): Promise<DeleteResult> {
